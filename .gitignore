@@ -1,0 +1,20 @@
+# Private workflow backups
+/backups/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Credentials and secrets
+credentials.json
+secrets.json
+
+# Operating system files
+.DS_Store
+
+# Editor configuration
+.vscode/
+
+# Logs
+*.log

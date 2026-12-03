@@ -1,0 +1,83 @@
+{
+  "name": "OPS - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6c1196a7-284a-4227-a9b2-c7a44d6dbc4f",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  timestamp: $now.setZone('America/Fortaleza').toISO(),\n  workflow_name: $json.workflow?.name || 'Unknown workflow',\n  execution_id: $json.execution?.id || 'N/A',\n  error_message: $json.execution?.error?.message || $json.trigger?.error?.message || 'Unknown error',\n  failed_node: $json.execution?.lastNodeExecuted || $json.trigger?.error?.node?.name || 'Unknown node',\n  execution_url: $json.execution?.url || 'N/A'\n} }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b73058aa-9ba1-470e-a10c-e69a0419c6c4",
+      "name": "Prepare Error Notifications"
+    },
+    {
+      "parameters": {
+        "sendTo": "operations@example.com",
+        "subject": "=[OPS ALERT] Workflow failed: {{ $json.workflow_name }}",
+        "message": "=An unexpected error occurred in the invoice automation system.\n\nWORKFLOW FAILURE REPORT\n\nTimestamp: {{ $json.timestamp }}\nWorkflow: {{ $json.workflow_name }}\nExecution ID: {{ $json.execution_id }}\nFailed node: {{ $json.failed_node }}\n\nError message:\n{{ $json.error_message }}\n\nAction required:\nInvestigate the failed execution and resolve the issue.\n\nExecution details:\n{{ $json.execution_url }}\n\nAutomated notification — OPS Invoice Automation",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Ops Automation"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1c71e98d-7e81-4d90-967a-40ee457f40c7",
+      "name": "Send Error Alert",
+      "webhookId": "2f118c4a-93f5-4463-9506-70004fc076a5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Error Notifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Error Notifications": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
